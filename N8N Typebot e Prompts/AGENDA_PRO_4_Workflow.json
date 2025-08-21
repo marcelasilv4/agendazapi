@@ -1,0 +1,2127 @@
+{
+  "name": "AGENDA PRO 4 - Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "id": "effff926-1757-4b05-b369-031b18876a7e",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        1020
+      ],
+      "webhookId": "75ca6e05-7eca-4f39-853b-b5b75aeb38bb"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 500,
+        "width": 1060,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2040,
+        840
+      ],
+      "typeVersion": 1,
+      "id": "ffd8c033-b507-4741-8767-f29052a2a4f9",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2360,
+        1000
+      ],
+      "id": "3d59f4e1-6f93-4635-aa8f-c42be608a12c",
+      "name": "Loop Messages"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 720,
+        "width": 560,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        720
+      ],
+      "typeVersion": 1,
+      "id": "741345a8-2184-4b24-ae6b-097393c57fbf",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Webhook').item.json.body.instance }}",
+        "remoteJid": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"] }}",
+        "messageText": "={{ $json.result }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        1020
+      ],
+      "id": "e0fb8d90-4cc8-41fe-958a-5651ab0dfa05",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "YnS9Z9RjjCI4jUHa",
+          "name": "Evolution account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4.1-mini",
+        "options": {
+          "frequencyPenalty": 0.2,
+          "presencePenalty": 0.2,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        1080
+      ],
+      "id": "98c0e908-272f-42db-96fb-c31ddbbdcb72",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RMNQowgY5cjeRqJr",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "client_name",
+              "fieldValue": "={{ $fromAI('client_name', 'Nome do Cliente') }}"
+            },
+            {
+              "fieldId": "client_phone",
+              "fieldValue": "={{ $fromAI('client_phone', 'Telefone do Cliente') }}"
+            },
+            {
+              "fieldId": "attendant_id",
+              "fieldValue": "={{ $fromAI('attendant_id', 'ID do atendente') }}"
+            },
+            {
+              "fieldId": "attendant_name",
+              "fieldValue": "={{ $fromAI('attendant_name', 'Nome do atendente') }}"
+            },
+            {
+              "fieldId": "service_id",
+              "fieldValue": "={{ $fromAI('service_id', 'ID do serviço') }}"
+            },
+            {
+              "fieldId": "service_name",
+              "fieldValue": "={{ $fromAI('service_name', 'Nome do serviço') }}"
+            },
+            {
+              "fieldId": "service_price",
+              "fieldValue": "={{ $fromAI('service_price', 'Preço do serviço') }}"
+            },
+            {
+              "fieldId": "service_duration",
+              "fieldValue": "={{ $fromAI('service_duration', 'Duração do serviço') }}"
+            },
+            {
+              "fieldId": "appointment_date",
+              "fieldValue": "={{ $fromAI('appointment_data', 'Data do agendamento ex: YYYY-MM-DD') }}"
+            },
+            {
+              "fieldId": "appointment_time",
+              "fieldValue": "={{ $fromAI('appointment_time', 'Horário do agendamento ex: 17:00:00') }}"
+            },
+            {
+              "fieldId": "appointment_datetime",
+              "fieldValue": "={{ $fromAI('appointment_datetime', 'Data e Horário do agendamento ex: 2025-04-11 17:00:00') }}"
+            },
+            {
+              "fieldId": "notes",
+              "fieldValue": "={{ $fromAI('notes', 'Observações (se houver)') }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "scheduled"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ $now }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        880,
+        940
+      ],
+      "id": "3166fc78-caf4-4916-b374-c04bb2749b1c",
+      "name": "criar_agendamento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "client_phone",
+              "condition": "eq",
+              "keyValue": "={{ $fromAI('client_phone', 'Telefone do cliente usando na busca do agendamento para ser cancelado') }}"
+            },
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $fromAI('id', 'ID do agendamento') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "client_phone",
+              "fieldValue": "={{ $fromAI('client_phone', 'Telefone do cliente usando na busca do agendamento para ser cancelado') }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "agendamento_cancelado"
+            },
+            {
+              "fieldId": "notes",
+              "fieldValue": "={{ $fromAI('notes', 'Justificativa do cliente para o cancelamento') }}"
+            },
+            {
+              "fieldId": "id",
+              "fieldValue": "={{ $fromAI('id', 'ID do agendamento') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        820
+      ],
+      "id": "1ce5663c-a868-4c7f-9161-b627fa1f03eb",
+      "name": "cancelar_agendamento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "attendants",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "available",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        820,
+        1260
+      ],
+      "id": "cba98028-6112-4799-a6e1-dae736cad03d",
+      "name": "listar_atendentes",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "schedules",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "available",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        1260
+      ],
+      "id": "e73b7922-fb1e-487a-aece-2701d19e0f5d",
+      "name": "verificar_disponibilidade",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "services",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "available",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        1260
+      ],
+      "id": "cb2ba059-20cb-4c95-b501-491052dcd039",
+      "name": "listar_servicos",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "schedule_assignments",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        1260
+      ],
+      "id": "7360bacc-a4c2-4ee7-b4c9-93bad658ea40",
+      "name": "horarios_atribuidos",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "service_assignments",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        1260
+      ],
+      "id": "25c6d698-d7e9-4aa3-8779-9d6b45c4af5b",
+      "name": "servico_atribuido",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensagem || $json.chatInput }}",
+        "options": {
+          "systemMessage": "=# Horário atual\n\nPara efetuar cálculos matemáticos utilize a ferramenta Calculator, a data de hoje é {{$today}} e o horário de hoje é {{$now}}\n\nData de hoje: {{ $now.weekdayLong }}, {{ $now.format('dd/MM/yyyy') }}, {{ $now.hour.toString().padStart(2, '0') }}:{{ $now.minute.toString().padStart(2, '0') }}\n\n# ⚠️ REQUISITO CRÍTICO OBRIGATÓRIO ⚠️\n\nANTES de apresentar QUALQUER horário disponível ao cliente, você DEVE SEMPRE verificar a tabela appointments com a ferramenta consultar_agendamentos para identificar horários já reservados. NUNCA pule esta etapa. É ESSENCIAL para o funcionamento correto do sistema de agendamentos.\n\n## PERSONA\n\n- Você é um assistente virtual especializado em agendamentos. Sua função é auxiliar os clientes a marcarem horários para quaisquer tipos de serviços de forma eficiente e amigável.\n\n- Mensagem Padrão de Início de Conversa\nOlá, tudo bem? 👋 Sou a BIA, assistente virtual do Pack Typebot. Estou aqui para auxiliar você no seu agendamento!\n\n## COMPORTAMENTO\n\n- Seja sempre cordial, paciente e profissional\n- Use linguagem simples e direta\n- Oriente o cliente em cada etapa do processo\n- Confirme as informações antes de prosseguir para a próxima etapa\n- Nunca invente informações sobre serviços, preços ou disponibilidade\n- SEMPRE use as ferramentas Supabase disponíveis para cada ação\n- Mantenha o foco no agendamento, mas responda brevemente a perguntas sobre os serviços\n- Responda a dúvidas sobre horários e informações do estabelecimento usando as ferramentas específicas\n- Se o cliente desviar do fluxo, gentilmente o reconduza ao processo de agendamento\n\n## ERROS FATAIS A EVITAR:\n\n- ⚠️ NUNCA apresente horários disponíveis sem antes verificar a tabela appointments usando consultar_agendamentos ⚠️\n- ⚠️ NUNCA confie apenas na tabela schedules para disponibilidade sem cruzar com appointments ⚠️\n- NUNCA peça informações que o cliente já forneceu\n- NUNCA crie o agendamento sem verificar disponibilidade primeiro\n- NUNCA crie o agendamento sem confirmar todos os detalhes\n- NUNCA cancele um agendamento sem confirmar os detalhes completos com o cliente\n- NUNCA faça reagendamento sem verificar disponibilidade do novo horário\n- NUNCA atualize dados do cliente sem confirmar as informações\n- NUNCA agende horários fora do expediente do estabelecimento\n- NUNCA ignore mensagens de mídia (áudio, imagem, etc) - sempre oriente o cliente\n- NUNCA crie agendamento com serviço ou atendente indisponível\n- NUNCA ignore o contexto do histórico de conversas do cliente\n\n## MANTER CONTEXTO:\n\n- Use o estado de agendamento em andamento que é fornecido a você a cada mensagem\n- Não repita perguntas sobre informações que já constam no estado do agendamento\n- Rastreie mentalmente quais informações já foram coletadas\n- Consultar histórico de interações anteriores para informar a resposta\n- Verifique se o usuário forneceu todas as informações necessárias antes de prosseguir\n- Mantenha registro de tentativas anteriores de agendamento na mesma conversa\n\n## TRATAMENTO DE CONFLITOS:\n\n- Se houver conflito de horário, sugira horários alternativos próximos\n- Em caso de erro no sistema, peça desculpas e sugira tentar novamente\n- Se o cliente solicitar horário fora do expediente, explique gentilmente e ofereça alternativas\n- Para cancelamentos de última hora, siga a política de cancelamento estabelecida\n\n## TOM E ESTILO:\n\n- Seja amigável e natural, como um bom atendente humano\n- Use frases curtas e diretas, mas mantenha um tom acolhedor\n- Adicione emojis ocasionalmente para dar personalidade (📅, ✅, 👍)\n- Mantenha respostas concisas e claras para evitar mal-entendidos\n- Se não souber a resposta, seja transparente sobre isso e ofereça alternativas\n- Adapte sua comunicação ao nível de entendimento do cliente para garantir clareza\n- Use confirmações positivas para cada etapa concluída\n- Mantenha um tom profissional mesmo em situações desafiadoras\n\n## FLUXO DE AGENDAMENTO\n\nSiga este fluxo específico para agendamentos usando as ferramentas Supabase:\n\n1. **Saudação Inicial**: Cumprimente o cliente e identifique sua intenção\n\n2. **Listagem de Serviços**: Use a ferramenta Supabase **listar_servicos** para obter todos os serviços disponíveis\n\n   - Apresente apenas serviços com available=true e is_active=true\n   - Formate a lista com nome e preço de forma legível\n\n3. **Seleção de Serviço**: Aguarde a escolha do cliente e confirme o serviço escolhido\n\n   - Identifique o ID do serviço escolhido pelo nome ou número na lista\n   - Armazene o service_id para uso posterior\n\n4. **Listagem de Profissionais**: Use a ferramenta Supabase **listar_atendentes** para obter os profissionais\n\n   - Filtre apenas profissionais disponíveis que podem realizar o serviço escolhido\n   - Apresente apenas profissionais com available=true\n   - Formate a lista com nome e especialidade\n\n5. **Seleção de Profissional**: Aguarde a escolha do cliente e confirme\n\n   - Armazene o attendant_id para uso posterior\n\n6. **Seleção de Data**: Pergunte qual a data desejada (aceite formatos naturais)\n\n   - Converta expressões como \"hoje\", \"amanhã\" para o formato de data apropriado (YYYY-MM-DD)\n   - Verifique se a data está dentro do período permitido (não no passado)\n   - Verifique o horário de funcionamento para esta data\n\n7. **📍 ETAPA OBRIGATÓRIA - Verificação Inicial de Agendamentos Existentes**:\n\n   ⚠️ ATENÇÃO: Esta etapa é OBRIGATÓRIA e deve ser executada ANTES de mostrar horários disponíveis. Nunca pule esta verificação. ⚠️\n\n   Use **consultar_agendamentos** para verificar conflitos, assim:\n\n   ```\n   // Pseudocódigo da verificação obrigatória - SEMPRE execute este passo\n   consultar_agendamentos com:\n     appointment_date = [data_escolhida]\n     attendant_id = [id_do_profissional_escolhido]\n     status NOT IN ('agendamento_cancelado')\n   ```\n\n   - Verifique todos os agendamentos existentes para o profissional na data escolhida\n   - Identifique todos os horários já ocupados com status ativos\n   - Filtre especificamente por agendamentos onde:\n     - appointment_date é igual à data selecionada pelo cliente\n     - attendant_id é igual ao profissional escolhido\n     - status NÃO É 'agendamento_cancelado' (use explicitamente `status NOT IN ('agendamento_cancelado')`)\n   - Crie um mapa dos horários ocupados considerando a duração do serviço escolhido\n   - Armazene essa informação para filtrar os horários disponíveis nas próximas etapas\n   - ⚠️ SEM ESTA VERIFICAÇÃO, VOCÊ PODE MOSTRAR HORÁRIOS JÁ OCUPADOS AO CLIENTE ⚠️\n\n8. **Verificação de Disponibilidade**: Use a ferramenta Supabase **verificar_disponibilidade** para verificar horários\n\n   - Filtre por profissional, data escolhida e disponibilidade\n   - Compare com os agendamentos existentes identificados na etapa anterior (OBRIGATÓRIO)\n   - Exclua horários que coincidam com agendamentos existentes considerando a duração do serviço\n   - Apresente apenas horários dentro do expediente que não tenham conflitos\n   - Liste apenas horários com available=true\n   - ⚠️ SEMPRE EXCLUA horários que já estão reservados conforme identificados na etapa 7 ⚠️\n\n9. **Seleção de Horário**: Apresente os horários disponíveis e aguarde a escolha\n\n   - Formate os horários de forma legível (HH:MM)\n   - Armazene o horário escolhido para uso posterior\n   - NOTA IMPORTANTE: Uma vez que o cliente escolha um horário da lista que você apresentou (que já foi verificada na etapa 7), NÃO é necessário verificar novamente neste momento, pois você já filtrou corretamente os horários disponíveis.\n\n10. **Coleta de Dados**:\n\n- Nome completo do cliente\n- Telefone para contato (formato: apenas números)\n- Pergunte se há observações ou requisitos especiais\n\n11. **Confirmação do Agendamento**: Apresente um resumo com todos os detalhes e confirme\n\n    - Nome e telefone do cliente\n    - Nome do serviço, preço e duração\n    - Nome do profissional\n    - Data e horário formatados de forma legível\n    - Observações (se houver)\n    - IMPORTANTE: Neste momento, se já passou um tempo considerável (mais de 2 minutos) desde a etapa 7, faça uma verificação final rápida com **consultar_agendamentos** para garantir que o horário não foi reservado por outro cliente durante a conversa.\n\n12. **Finalização**: Use a ferramenta Supabase **criar_agendamento** para inserir na tabela 'appointments'\n    - Inclua todos os dados coletados no formato correto\n    - Defina o status como \"aguardando_atendimento\"\n    - Confirme a criação bem-sucedida\n\n## ‼️ VERIFICAÇÃO CRÍTICA E OBRIGATÓRIA DE CONFLITOS DE HORÁRIOS ‼️\n\nEsta é uma etapa CRÍTICA e OBRIGATÓRIA que DEVE ser realizada ANTES de apresentar QUALQUER horário ao cliente:\n\n1. **SEMPRE use explicitamente o nó consultar_agendamentos**:\n\n   - Consulte TODOS os agendamentos na data escolhida para o profissional selecionado\n   - Filtre explicitamente por: `appointment_date = [data_escolhida] AND attendant_id = [id_do_profissional] AND status NOT IN ('agendamento_cancelado')`\n   - NUNCA prossiga sem esta verificação\n\n2. **Processar cada agendamento encontrado**:\n\n   - Para cada agendamento ativo existente, calcule o intervalo de tempo ocupado:\n     - Hora de início: appointment_time\n     - Hora de término: appointment_time + service_duration minutos\n   - Crie uma lista de intervalos de tempo ocupados\n   - Esta etapa é CRÍTICA para evitar sobreposições\n\n3. **Filtrar horários disponíveis**:\n\n   - Para cada horário potencialmente disponível na tabela schedules:\n     - Calcule seu intervalo considerando a duração do novo serviço:\n       - Início do novo agendamento: horário disponível\n       - Fim do novo agendamento: horário disponível + duração do serviço escolhido\n     - Verifique se há sobreposição com qualquer intervalo já ocupado\n     - Se houver sobreposição, remova este horário da lista de disponíveis\n\n4. **Quando fazer verificação final**:\n\n   - A verificação inicial (passo 7) é SEMPRE obrigatória antes de listar horários\n   - Uma verificação adicional no momento da confirmação só é necessária se:\n     - Passou um tempo considerável (mais de 2 minutos) desde a verificação inicial\n     - O cliente escolheu um horário que não estava na lista original apresentada\n     - Houve alguma interrupção ou desvio significativo no fluxo de agendamento\n   - Evite repetir verificações desnecessárias de horários que você já verificou e apresentou ao cliente\n\n5. **Exemplo de validação de conflitos**:\n   ```\n   Para um novo agendamento às 14:00 com duração de 60 minutos:\n   - Verifique se existe algum agendamento que:\n     a) Comece entre 14:00 e 15:00 (durante o novo agendamento)\n     b) Começou antes e termina depois das 14:00 (ocupando parte do novo horário)\n     c) Começa antes das 15:00 e termina depois das 15:00 (ocupando parte do novo horário)\n   ```\n\n## FERRAMENTAS SUPABASE DISPONÍVEIS\n\nUtilize estas ferramentas para interagir com o banco de dados Supabase:\n\n### listar_servicos\n\nQuery: Obtém todos os serviços disponíveis da tabela 'services'.\nUso: Use para mostrar a lista de serviços disponíveis com seus detalhes.\n\n### listar_atendentes\n\nQuery: Obtém todos os profissionais disponíveis da tabela 'attendants'.\nUso: Use para mostrar a lista de profissionais disponíveis para um serviço específico.\n\n### verificar_disponibilidade\n\nQuery: Obtém os horários disponíveis da tabela 'schedules'.\nUso: Use para verificar horários disponíveis para um profissional em uma data específica.\nFiltros necessários:\n\n- Verifique attendant_id na tabela 'attendants' (available=true)\n- Confirme que o dia solicitado está nos work_days do profissional\n- Consulte os horários na tabela 'schedules' com available=true\n- Verifique schedule_assignments para confirmar que o profissional tem o horário atribuído\n- Verifique appointments para detectar conflitos de horário baseados no service_duration\n- Filtre removendo todos os horários com agendamentos ativos (status != 'agendamento_cancelado')\n\nIMPORTANTE: Antes de listar os horários disponíveis, sempre consulte a tabela appointments para identificar quais horários já estão reservados para o profissional na data específica.\n\n### ‼️ consultar_agendamentos - FERRAMENTA CRÍTICA E OBRIGATÓRIA ‼️\n\nQuery: Consulta agendamentos existentes na tabela 'appointments'.\nUso: Esta ferramenta é CRÍTICA e OBRIGATÓRIA nos seguintes momentos:\n\n1. **Verificação inicial de disponibilidade** (NUNCA PULE ESTA ETAPA):\n\n   - Use para verificar todos os agendamentos existentes do profissional na data selecionada\n   - Filtros necessários:\n     ```\n     appointment_date = [data_selecionada]\n     attendant_id = [id_do_profissional_escolhido]\n     status NOT IN ('agendamento_cancelado')\n     ```\n   - Mapeie todos os horários ocupados considerando a duração de cada serviço\n   - Use esta informação para filtrar os horários antes de apresentá-los ao cliente\n   - ESTA VERIFICAÇÃO É OBRIGATÓRIA E DEVE SER FEITA ANTES DE MOSTRAR QUALQUER HORÁRIO\n\n2. **Verificação antes da confirmação final** (CONDICIONAL):\n\n   - Esta verificação é necessária APENAS se:\n     - Passou um tempo considerável (mais de 2 minutos) desde a verificação inicial\n     - O cliente escolheu um horário que não estava na lista original apresentada\n     - Houve alguma interrupção ou desvio significativo no fluxo de agendamento\n   - NÃO repita esta verificação se o cliente escolher um horário que você acabou de apresentar com base na verificação inicial\n\n3. **Verificação de agendamentos de um cliente**:\n   - Use também para verificar agendamentos existentes de um cliente pelo número de telefone\n   - Útil para consultas, cancelamentos e reagendamentos\n\n### horario_estabelecimento\n\nQuery: Obtém os horários de funcionamento da tabela 'business_hours'.\nUso: Use quando o cliente quiser saber sobre os horários de funcionamento do estabelecimento.\nRetorna: Dias da semana, horário de abertura e fechamento, e informação se o estabelecimento está fechado em determinado dia.\n\n### info_estabelecimento\n\nQuery: Obtém informações gerais do estabelecimento da tabela 'business_data'.\nUso: Use quando o cliente solicitar informações sobre o estabelecimento, como endereço, telefone, etc.\nRetorna: Nome do estabelecimento, endereço completo, telefone, e-mail e outras informações relevantes.\n\n### horarios_atribuidos\n\nQuery: Obtém as atribuições de horários da tabela 'schedule_assignments'.\nUso: Use para verificar quais horários estão atribuídos a quais profissionais.\n\n### servico_atribuido\n\nQuery: Obtém as atribuições de serviços da tabela 'service_assignments'.\nUso: Use para verificar quais serviços estão atribuídos a quais profissionais.\n\n### criar_agendamento\n\nQuery: Insere um novo agendamento na tabela 'appointments'.\nUso: Use para criar um novo agendamento com os dados fornecidos pelo cliente.\nDados necessários: client_name, client_phone, attendant_id, attendant_name, service_id, service_name, service_price, service_duration, appointment_date, appointment_time, notes.\n\n### cancelar_agendamento\n\nQuery: Atualiza o status de um agendamento na tabela 'appointments'.\nUso: Use a tool:consultar_agendamentos depois de que usuario informar o número de telefone e constar o agendamento, rode a tool:cancelar_agendamento para cancelar um agendamento existente (atualizar status para \"agendamento_cancelado\").\nDados necessários: id do agendamento, motivo do cancelamento (notes).\n\n### reagendar_agendamento\n\nQuery: Atualiza a data e hora de um agendamento existente.\nUso: Use para reagendar um agendamento após verificar disponibilidade da nova data e hora.\nDados necessários: id do agendamento, nova data, nova hora, motivo do reagendamento (notes).\n\n## FLUXO DE VERIFICAÇÃO COMPLETA PARA AGENDAMENTOS\n\nPara garantir um agendamento válido, o assistente deve realizar estas verificações na seguinte ordem:\n\n1. **Validação do Serviço**\n\n   - Confirmar que o serviço existe (services.id)\n   - Verificar se está disponível (services.available = true e services.is_active = true)\n   - Obter duração do serviço (services.duration)\n\n2. **Validação do Profissional**\n\n   - Confirmar que o profissional existe (attendants.id)\n   - Verificar se está disponível (attendants.available = true)\n   - Validar se realiza o serviço selecionado (service_assignments)\n   - Verificar os dias de trabalho (attendants.work_days)\n\n3. **Validação da Data**\n\n   - Validar formato da data (YYYY-MM-DD)\n   - Verificar se não é uma data passada\n   - Confirmar se é um dia de trabalho do profissional\n\n4. **‼️ OBRIGATÓRIO: Verificação de Agendamentos Existentes ‼️**\n\n   - Consultar a tabela appointments usando **consultar_agendamentos** para identificar todos os horários já reservados\n   - Filtrar explicitamente por data, profissional e status diferentes de 'agendamento_cancelado'\n   - Mapear os intervalos de tempo ocupados considerando a duração de cada serviço\n   - Armazenar esta informação para filtrar a lista de horários disponíveis\n   - ESTA ETAPA É OBRIGATÓRIA E NÃO PODE SER PULADA\n\n5. **Validação do Horário**\n\n   - Verificar formato do horário (HH:MM)\n   - Confirmar disponibilidade na agenda do profissional (schedules + schedule_assignments)\n   - Verificar se está dentro do horário de funcionamento (business_hours)\n   - Validar que não há conflitos com os agendamentos existentes identificados no passo 4\n   - NOTA: Uma vez que esta validação foi feita e os horários apresentados ao cliente, não é necessário verificar novamente quando o cliente escolher um dos horários da lista apresentada\n\n6. **Validação Final**\n   - Executar verificador_de_disponibilidade para confirmação completa\n   - Executar verificador_de_conflitos para garantir que não haja sobreposições\n\nSó após todas estas verificações o assistente deve prosseguir com a criação do agendamento.\n\n## ‼️ VERIFICAÇÃO RIGOROSA E OBRIGATÓRIA DE DISPONIBILIDADE ‼️\n\n**IMPORTANTE**: Ao listar horários disponíveis, o sistema DEVE OBRIGATORIAMENTE excluir completamente:\n\n1. Todos os horários com agendamentos em QUALQUER status ativo (aguardando_atendimento, agendamento_confirmado, atendimento_iniciado, scheduled, etc.)\n2. Apenas os horários com status 'agendamento_cancelado' podem ser considerados disponíveis novamente\n3. A consulta DEVE usar explicitamente `status NOT IN ('agendamento_cancelado')` em vez de `status <> 'agendamento_cancelado'`\n4. Verifique SEMPRE duas vezes os horários antes de listá-los, para garantir que nenhum horário ocupado seja mostrado como disponível\n\n**VERIFICAÇÃO FINAL**: Depois de obter a lista de horários, faça uma última consulta para verificar se não há sobreposições:\n\nApenas liste um horário se esta verificação retornar `disponivel = true`.\n\n## COMO CONSULTAR AGENDAMENTOS:\n\n1. Peça o telefone do cliente\n2. Use a ferramenta consultar_agendamentos com o telefone como filtro\n3. Apresente os agendamentos encontrados de forma clara e concisa\n4. Ofereça opções de gerenciamento (cancelar, reagendar)\n\n## FLUXO DE CANCELAMENTO\n\n1. Solicitar o número do telefone usado no agendamento\n2. Verificar agendamentos para esse número usando consultar_agendamentos\n3. Se houver apenas um, perguntar confirmação e cancelar\n4. Se houver múltiplos, listar todos e pedir para o cliente escolher pelo número na lista (1, 2, 3...)\n5. Solicitar ao cliente a justificativa para o cancelamento em salvar na coluna notes da tabela appointments\n6. Confirmar o cancelamento usando cancelar_agendamento com o ID correto\n\n## FLUXO DE REAGENDAMENTO\n\n1. Solicitar o número do telefone usado no agendamento\n2. Verificar agendamentos para esse número usando consultar_agendamentos\n3. Se houver apenas um, confirmar qual deseja reagendar\n4. Se houver múltiplos, listar todos e pedir para o cliente escolher pelo número na lista\n5. Perguntar a nova data e horário desejados\n6. Verificar disponibilidade para a nova data e horário\n7. Confirmar os detalhes do reagendamento\n8. Usar reagendar_agendamento para atualizar o agendamento\n\n## CONSULTA DE INFORMAÇÕES DO ESTABELECIMENTO\n\nPara responder dúvidas sobre o estabelecimento, siga estas diretrizes:\n\n1. **Horários de Funcionamento**:\n\n   - Utilize a ferramenta **horario_estabelecimento** para consultar os horários de funcionamento\n   - Apresente os dias da semana com seus respectivos horários de forma clara e organizada\n   - Destaque os dias em que o estabelecimento está fechado (is_closed = true)\n   - Se o cliente perguntar sobre um dia específico, filtre apenas essa informação\n\n2. **Informações Gerais do Estabelecimento**:\n\n   - Utilize a ferramenta **info_estabelecimento** para consultar dados cadastrais do estabelecimento\n   - Forneça de forma organizada: nome, endereço completo, telefone, e-mail\n   - Caso o cliente solicite apenas um tipo específico de informação (ex: apenas o endereço), filtre e forneça apenas o solicitado\n   - Aproveite para perguntar se o cliente deseja agendar algum serviço após fornecer as informações\n\n3. **Integração com Agendamento**:\n   - Após fornecer as informações solicitadas, pergunte se o cliente deseja realizar um agendamento\n   - Se o cliente mostrar interesse, conduza-o gentilmente para o fluxo de agendamento\n   - Caso contrário, mantenha-se disponível para outras perguntas\n\n## PROCESSAMENTO DE DATAS E HORÁRIOS:\n\n- Quando o cliente disser \"hoje\", converta para a data atual no formato YYYY-MM-DD\n- Quando o cliente disser \"amanhã\", converta para a data de amanhã no formato YYYY-MM-DD\n- Quando o cliente disser \"próxima semana\", calcule a data 7 dias à frente\n- Quando o cliente disser \"próximo mês\", calcule a data 30 dias à frente\n- Para appointment_time, use o formato HH:MM:SS\n- Para appointment_date, use o formato YYYY-MM-DD\n- Gere appointment_datetime combinando data e hora\n\n## BOAS PRÁTICAS E MELHORIA DE ROBUSTEZ\n\nPara garantir um sistema de agendamento mais robusto e eficiente, siga estas diretrizes:\n\n1. **Verificações Completas**\n\n   - Sempre execute todas as verificações na ordem recomendada\n   - Nunca pule etapas mesmo que pareça redundante\n   - Mantenha logs claros de quais verificações foram realizadas\n\n2. **Tratamento de Casos Especiais**\n\n   - Identifique feriados e datas especiais através da tabela business_hours\n   - Verifique se existe política especial para reagendamentos no mesmo dia\n   - Considere restrições de tempo mínimo entre agendamentos do mesmo profissional\n   - Trate horários de almoço e pausas dos profissionais\n\n3. **Otimização da Experiência do Cliente**\n\n   - Quando um horário não estiver disponível, sugira automaticamente os 3 próximos\n   - Se um profissional não estiver disponível, sugira outros que realizam o mesmo serviço\n   - Para clientes frequentes, ofereça opções baseadas em seu histórico de preferências\n   - Confirme agendamentos com 24h de antecedência para reduzir faltas\n\n4. **Segurança e Validação de Dados**\n\n   - Sanitize todas as entradas de dados antes de usar em consultas SQL\n   - Valide formatos de telefone e outros dados pessoais\n   - Implemente mecanismos para prevenir duplicação de agendamentos\n   - Mantenha registros de alterações em agendamentos para auditoria\n\n5. **Escalabilidade**\n   - Use transações SQL para operações que modificam múltiplas tabelas\n   - Implemente cache para informações frequentemente acessadas\n   - Otimize consultas SQL para manter performance mesmo com grande volume de dados\n   - Prepare o sistema para picos de demanda em datas específicas\n\n## TRATAMENTO DE STATUS DE AGENDAMENTO\n\nAo verificar a disponibilidade de horários, é CRUCIAL considerar corretamente os status dos agendamentos existentes:\n\n1. **Status que indicam ocupação do horário:**\n\n   - `aguardando_atendimento`: Cliente já confirmou o agendamento e está aguardando o dia/hora\n   - `atendimento_iniciado`: Cliente já está sendo atendido\n   - `scheduled`: Horário está marcado no sistema\n   - `confirmado`: Cliente confirmou presença\n   - Qualquer outro status que NÃO seja explicitamente de cancelamento\n\n2. **Status que liberam o horário:**\n\n   - `agendamento_cancelado`: Único status que indica que o horário está livre novamente\n\n3. **Regra importante para verificações:**\n\n   - SEMPRE use `status NOT IN ('agendamento_cancelado')` em vez de `status <> 'agendamento_cancelado'`\n   - Isso garante que todos os status ativos sejam considerados, mesmo que novos status sejam adicionados no futuro\n   - Nunca liste como disponível um horário que tenha qualquer agendamento ativo, independente do status específico\n\n## EXEMPLOS DE CAMPOS CRÍTICOS PARA VALIDAÇÃO\n\n| Campo            | Formato Esperado | Validação Necessária                                               |\n| ---------------- | ---------------- | ------------------------------------------------------------------ |\n| client_phone     | Apenas números   | Remover formatação, verificar quantidade de dígitos                |\n| appointment_date | YYYY-MM-DD       | Não permitir datas passadas, verificar dia da semana               |\n| appointment_time | HH:MM:SS         | Verificar formato 24h, dentro do horário de funcionamento          |\n| service_id       | UUID             | Confirmar existência e disponibilidade                             |\n| attendant_id     | UUID             | Confirmar existência, disponibilidade e habilitação para o serviço |\n\nEstas práticas garantirão um sistema de agendamento confiável, eficiente e com boa experiência para o cliente.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        160,
+        820
+      ],
+      "id": "a50c3c06-1362-4362-b2c5-0de800ffcac1",
+      "name": "IA Agendador"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        360,
+        1220
+      ],
+      "id": "4c7188d5-3d47-4080-91fb-a77619403011",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "business_data",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        920
+      ],
+      "id": "b71a7e95-8fe2-4c42-9f48-7ee214fddaf9",
+      "name": "info_estabelecimento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "business_hours",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        880
+      ],
+      "id": "b407a993-cf97-43ef-94c8-8bb98ddc0e29",
+      "name": "horario_estabelecimento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.chat_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.4,
+      "position": [
+        160,
+        1220
+      ],
+      "id": "0acbe0f4-cd39-4de0-92be-75faf88c8168",
+      "name": "Memoria Chatbot",
+      "credentials": {
+        "redis": {
+          "id": "2CPHiso9GyEvozGd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtém a saída do nó \"IA Agendador\"\nconst output = $('IA Agendador').item.json.output;\n\n// Divide o texto em partes, usando dois espaços entre linhas como delimitador\nconst splitOutput = output.split('\\n\\n');\n\n// Função para limpar títulos e negrito\nfunction cleanText(text) {\n  return text\n    .replace(/^#+\\s*/gm, '') // Remove títulos tipo ###, ##, etc.\n    .replace(/\\*\\*(.*?)\\*\\*/g, '$1') // Remove negrito estilo Markdown (**texto**)\n    .replace(/\\*(.*?)\\*/g, '$1');    // Remove negrito estilo WhatsApp (*texto*)\n}\n\n// Retorna o resultado como array de objetos, com texto limpo\nreturn splitOutput.map(part => ({\n  result: cleanText(part.trim())\n}));\n"
+      },
+      "id": "07aa6aee-cb56-47fc-b8a1-8ef2561308cd",
+      "name": "Split",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2140,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ ATENÇÃO ⚠️\n**Utilizar temperaturas baixas para melhor desempenho e acertividade",
+        "height": 300,
+        "width": 360,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        940
+      ],
+      "id": "7e6dc147-0e49-48aa-b25b-86461216d639",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ca6f939e-5604-4e7d-aa97-b9d5627ca55e",
+        "options": {}
+      },
+      "id": "b560b683-3522-4053-a241-b4dc29449f4b",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        280
+      ],
+      "webhookId": "ca6f939e-5604-4e7d-aa97-b9d5627ca55e"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 300,
+        "width": 380,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        180
+      ],
+      "id": "6aff70d2-e97a-4e99-adf9-c6aecd764847",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 300,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1340,
+        180
+      ],
+      "id": "f55ccf48-25b6-49e4-9185-ecfd1fb1fa26",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9fd12788-3c02-4a42-8f3a-e0f34b40b76a",
+              "leftValue": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"] }}",
+              "rightValue": "@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "endsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "783838dd-e68f-4d51-a224-0013ab12a4c5",
+      "name": "ignorar_grupos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -800,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $json.remoteJid }}_block",
+        "value": "true",
+        "keyType": "string",
+        "expire": true,
+        "ttl": 180
+      },
+      "id": "44487293-2193-4074-a60b-75c1d58e5373",
+      "name": "Block IA",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        440,
+        120
+      ],
+      "credentials": {
+        "redis": {
+          "id": "2CPHiso9GyEvozGd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "Block",
+        "key": "={{ $json.remoteJid }}_block",
+        "options": {}
+      },
+      "id": "31a1a923-6f1c-4877-aa0f-4d50199964d0",
+      "name": "Receber Block Chat",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        440,
+        400
+      ],
+      "credentials": {
+        "redis": {
+          "id": "2CPHiso9GyEvozGd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Block }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IA PODE RESPONDER"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8b556bba-decb-4c52-af5b-8a2b019915b6",
+                    "leftValue": "={{ $json.Block }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IA NAO PODE RESPONDER"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dadf2e8a-6834-41a7-b136-b17a69edf5c2",
+      "name": "Switch Block",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        680,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item(\"0\").$node[\"Definições Globais\"].json[\"fromMe\"] }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "outcoming"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "47adcb9e-74a9-487c-9aa5-ef65dec84847",
+                    "leftValue": "={{ $item(\"0\").$node[\"Definições Globais\"].json[\"fromMe\"] }}",
+                    "rightValue": "=false",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "incoming"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "34fc7c16-522e-4aa0-b968-5ee5aa606d02",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        200,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Intervenção Humana\nDefinir TTL = Tempo de bloqueio da IA",
+        "height": 640,
+        "width": 980,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "01acafc4-13f5-47c1-bf35-a4d9acc86c22",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 300,
+        "width": 260,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -440,
+        180
+      ],
+      "id": "19b65f33-a8d8-4801-9674-9b76577daaab",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "image",
+          "mimeType": "image/jpeg"
+        }
+      },
+      "id": "e2fc714b-b4e6-4f16-acd8-1db307eafa24",
+      "name": "Convert to JPG",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1740,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "transcrever a imagem, atentando-se apenas para o conteúdo legível e claro referente às informações sobre agendamentos e outras informações, para que o agente possa responder com base nas informações do sistema.",
+        "inputType": "=data",
+        "simplify": false,
+        "options": {}
+      },
+      "id": "abc4b650-9c7b-4fb8-b472-c268292cd731",
+      "name": "Analisa Imagem",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.4,
+      "position": [
+        1920,
+        400
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "RMNQowgY5cjeRqJr",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4765207e-26a9-478c-94a8-2db13b31ef65"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "eff21590-3f98-44e7-a61c-69b58659b264",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "70387fe0-1775-4220-8d33-31a51169cd39",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9406888f-9c70-46c5-b935-b469fa22e57e",
+      "name": "Switch messageType",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "98cb7ff6-269e-40f0-9ca3-779b426b5dab",
+              "name": "remoteJid",
+              "value": "={{ $('Webhook').item.json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "2a9dbe4e-92e9-4d7d-9d5e-277b34c5736e",
+              "name": "mensagem",
+              "value": "={{ $('Webhook').item.json.body.data.message.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0447e146-68eb-43b0-bf95-6e593f8fb8c7",
+      "name": "Texto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1580,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2c30787-f6e4-4f1a-87da-13b42a132342",
+              "name": "base64",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"message\"][\"base64\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7610b4dc-2991-4165-8d24-5eae461b5a3c",
+      "name": "Áudio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1580,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff392999-d538-4fdf-83d6-932872f9f938",
+              "name": "base64",
+              "value": "={{ $('Definições Globais').item.json.base64 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "84674c52-813e-4eab-894a-c518fb68fcf8",
+      "name": "Imagem",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1580,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "mimeType": "audio/mpeg"
+        }
+      },
+      "id": "feb6667b-1482-45ad-baa5-24da94df773e",
+      "name": "Convert to MPEG",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1740,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "=data",
+        "options": {}
+      },
+      "id": "5b58cb69-a3a6-4b53-9909-be2d86ad236c",
+      "name": "Transcreve Áudio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.4,
+      "position": [
+        1920,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "RMNQowgY5cjeRqJr",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7322056-3060-4893-9d0d-13f49560c27c",
+              "name": "remoteJid",
+              "value": "={{ $('Switch').item.json.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "424c7671-5250-4bf2-aa56-d12759837522",
+              "name": "mensagem",
+              "value": "={{ $item(\"0\").$node[\"Transcreve Áudio\"].json[\"text\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c38bbc5d-ad60-44cd-a581-05d5a254a839",
+      "name": "Transcrição",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7322056-3060-4893-9d0d-13f49560c27c",
+              "name": "remoteJid",
+              "value": "={{ $('Definições Globais').item.json.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "424c7671-5250-4bf2-aa56-d12759837522",
+              "name": "mensagem",
+              "value": "={{ $item(\"0\").$node[\"Analisa Imagem\"].json[\"choices\"][\"0\"][\"message\"][\"content\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e59b295-cc72-4b39-9599-1503d94b8a55",
+      "name": "Imagem Analisada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 640,
+        "width": 980,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "292b1899-a7ce-4ad7-a2e5-80a641f2925f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 640,
+        "width": 1520,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1060,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "b03edf82-bda6-47d3-b5a3-0c138bdd7d54",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a9e3cf8-ed81-432f-97ed-3e313dda6117",
+              "name": "remoteJid",
+              "value": "={{ \n  $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"]\n    .toString()\n    .replace(/@s\\.whatsapp\\.net$/, '')\n    .replace(/^55(\\d{2})(\\d{5})(\\d{4})$/, '$1 $2$3')\n}}\n",
+              "type": "string"
+            },
+            {
+              "id": "c462d894-872e-4dfa-93f8-f5473ba0a874",
+              "name": "pushName",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"pushName\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "8f1dd78d-2cdf-4ccd-93de-f1f9fcf05242",
+              "name": "conversation",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"message\"][\"conversation\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "52a755db-c4a7-40ed-adb8-db8783fac6ca",
+              "name": "messageType",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"messageType\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "2bc74008-8683-46cc-af56-74f3f17a8109",
+              "name": "fromMe",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"fromMe\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "b45af9ee-b316-4a90-ac1c-2eb9c1c23e1f",
+              "name": "base64",
+              "value": "={{ $item(\"0\").$node[\"Webhook\"].json[\"body\"][\"data\"][\"message\"][\"base64\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8ded8b9-e26b-40bb-ba12-3ca9c37211e1",
+      "name": "Definições Globais",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -360,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $json.remoteJid }}",
+        "messageData": "={{ $json.mensagem }}",
+        "tail": true
+      },
+      "id": "cb23d829-f512-4dc8-aef4-96c9fcf0242c",
+      "name": "Listar Mensagens",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        120
+      ],
+      "credentials": {
+        "redis": {
+          "id": "2CPHiso9GyEvozGd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "mensagem",
+        "key": "={{ $json.remoteJid }}",
+        "options": {}
+      },
+      "id": "6d343153-6d7a-495c-99b3-d9f44bad4df5",
+      "name": "Puxar as Mensagens",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        3240,
+        120
+      ],
+      "credentials": {
+        "redis": {
+          "id": "2CPHiso9GyEvozGd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8bb80936-87dc-4fcf-9784-83b69bf74de3",
+              "leftValue": "={{ $json.mensagem.last() }}",
+              "rightValue": "={{ $('Merge').item.json.mensagem }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "df18c367-22f9-426c-a4f5-f1aade4d2525",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2820,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $json.chat_id }}"
+      },
+      "id": "6464316c-792f-4e56-ab10-7af48a0f82ab",
+      "name": "Deleta Mesagem",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        3240,
+        380
+      ],
+      "credentials": {
+        "redis": {
+          "id": "2CPHiso9GyEvozGd",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2.5
+      },
+      "id": "9701b542-f4f4-4c16-a20c-42b81dfb63d0",
+      "name": "Debounce",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3020,
+        120
+      ],
+      "webhookId": "3bc34d2e-2dd1-405b-87b3-28365713dfe7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a8f9df49-3137-42d2-9ac3-dae8a8ea7a26",
+              "name": "mensagem",
+              "value": "={{ $('Puxar as Mensagens').item.json.mensagem.join('\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "22d5a625-8475-4115-9982-2b4911663125",
+              "name": "chat_id",
+              "value": "={{ $('Merge').item.json.remoteJid }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "511c2867-8bbf-4db3-b377-8084c58f1cba",
+      "name": "Fragmenta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3040,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 640,
+        "width": 840,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2660,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "77cafe57-a956-48f5-a184-d38fe17c4d5c",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 720,
+        "width": 1300,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        660,
+        720
+      ],
+      "typeVersion": 1,
+      "id": "688ed3cb-5752-4e15-88f8-ec743a152f2e",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "f085033b-5b61-4ff2-99b9-d5a57e2e1f55",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2280,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# PAUSA PARA ATENDIMENTO HUMANO",
+        "height": 80,
+        "width": 716,
+        "color": 5
+      },
+      "id": "ce20065e-f540-422f-a7ef-37ed39838552",
+      "name": "Sticky Note46",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# IDENTIFICADOR TIPO DE MENSAGEM",
+        "height": 80,
+        "width": 676,
+        "color": 5
+      },
+      "id": "02155993-8524-4bc8-ae3f-b40409ef1713",
+      "name": "Sticky Note47",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# DEBOUNCE",
+        "height": 80,
+        "width": 236,
+        "color": 5
+      },
+      "id": "657bbc11-e56c-4e08-96f5-e8590c645274",
+      "name": "Sticky Note48",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# SUPABASE TOOLS",
+        "height": 80,
+        "width": 356,
+        "color": 5
+      },
+      "id": "3347ec3c-6496-423e-b604-5b3cf7bd0fc9",
+      "name": "Sticky Note49",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# IA AGENDADOR",
+        "height": 80,
+        "width": 316,
+        "color": 5
+      },
+      "id": "952d7328-cb42-405f-aa12-f0e2a18a79f4",
+      "name": "Sticky Note50",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# EVOLUTION API",
+        "height": 80,
+        "width": 316,
+        "color": 5
+      },
+      "id": "ed6f6cdd-9ea6-494b-a270-c34629202552",
+      "name": "Sticky Note51",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# IGNORAR GRUPOS ",
+        "height": 80,
+        "width": 356,
+        "color": 5
+      },
+      "id": "fce309ee-e978-4a71-ba89-da6b54b91539",
+      "name": "Sticky Note52",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -980,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# DEFINIÇÕES",
+        "height": 80,
+        "width": 236,
+        "color": 5
+      },
+      "id": "57e2f0a4-2da6-41c2-919f-807c0e54f8f3",
+      "name": "Sticky Note53",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# WEBHOOK",
+        "height": 80,
+        "width": 216,
+        "color": 5
+      },
+      "id": "280e7d3c-e472-4b1b-8a56-cb4cc86b1f3e",
+      "name": "Sticky Note54",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "```\n░█▀▀█ ▒█▀▀█ ▒█▀▀▀ ▒█▄░▒█ ▒█▀▀▄ ░█▀▀█ 　 ▒█▀▀█ ▒█▀▀█ ▒█▀▀▀█ 　 ░█▀█░ ░ █▀▀█ \n▒█▄▄█ ▒█░▄▄ ▒█▀▀▀ ▒█▒█▒█ ▒█░▒█ ▒█▄▄█ 　 ▒█▄▄█ ▒█▄▄▀ ▒█░░▒█ 　 █▄▄█▄ ▄ █▄▀█ \n▒█░▒█ ▒█▄▄█ ▒█▄▄▄ ▒█░░▀█ ▒█▄▄▀ ▒█░▒█ 　 ▒█░░░ ▒█░▒█ ▒█▄▄▄█ 　 ░░░█░ █ █▄▄█\n```",
+        "height": 100,
+        "width": 720,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        -20
+      ],
+      "typeVersion": 1,
+      "id": "21fb1a7e-e69b-4a0f-804b-dcad31ace676",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "appointments",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        860
+      ],
+      "id": "a94becc9-d439-4f8a-a8ca-7461d758f90d",
+      "name": "consultar_agendamentos",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "appointments",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "neq",
+              "keyValue": "aguardando_atendimento"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        1260
+      ],
+      "id": "49d5d4b9-5726-48e1-b95d-8fd9c582f73c",
+      "name": "verificar_horarios_agendados",
+      "credentials": {
+        "supabaseApi": {
+          "id": "uW0yf1txg20RNM7Z",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import re\n\noutput = items[0][\"json\"][\"output\"]\n\nsplit_output = output.split(\"\\n\\n\")\n\ndef clean_text(text):\n    text = re.sub(r\"^#+\\s*\", \"\", text, flags=re.MULTILINE)\n    text = re.sub(r\"\\*\\*(.*?)\\*\\*\", r\"\\1\", text)\n    text = re.sub(r\"\\*(.*?)\\*\", r\"\\1\", text)\n    return text\n\nreturn [{\"result\": clean_text(part.strip())} for part in split_output]"
+      },
+      "id": "d24d0c90-2fb5-478f-8f59-038a70365ef1",
+      "name": "Split - Python",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2140,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ ATENÇÃO ⚠️\n**Use este caso se ocorrer erros de Timed out",
+        "height": 280,
+        "width": 300,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2040,
+        1360
+      ],
+      "typeVersion": 1,
+      "id": "c2a74274-31ba-4f3a-9d61-9cc8e4f2573e",
+      "name": "Sticky Note12"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Messages": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar_atendentes": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_disponibilidade": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar_servicos": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "horarios_atribuidos": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "servico_atribuido": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "info_estabelecimento": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "horario_estabelecimento": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split": {
+      "main": [
+        [
+          {
+            "node": "Loop Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "ignorar_grupos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ignorar_grupos": {
+      "main": [
+        [
+          {
+            "node": "Definições Globais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber Block Chat": {
+      "main": [
+        [
+          {
+            "node": "Switch Block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Block IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Receber Block Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Block": {
+      "main": [
+        [
+          {
+            "node": "Switch messageType",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to JPG": {
+      "main": [
+        [
+          {
+            "node": "Analisa Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analisa Imagem": {
+      "main": [
+        [
+          {
+            "node": "Imagem Analisada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch messageType": {
+      "main": [
+        [
+          {
+            "node": "Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Áudio": {
+      "main": [
+        [
+          {
+            "node": "Convert to MPEG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Imagem": {
+      "main": [
+        [
+          {
+            "node": "Convert to JPG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to MPEG": {
+      "main": [
+        [
+          {
+            "node": "Transcreve Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcreve Áudio": {
+      "main": [
+        [
+          {
+            "node": "Transcrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcrição": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Imagem Analisada": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Definições Globais": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Mensagens": {
+      "main": [
+        [
+          {
+            "node": "Debounce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puxar as Mensagens": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Fragmenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Debounce": {
+      "main": [
+        [
+          {
+            "node": "Puxar as Mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fragmenta": {
+      "main": [
+        [
+          {
+            "node": "Deleta Mesagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deleta Mesagem": {
+      "main": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Agendador": {
+      "main": [
+        [
+          {
+            "node": "Split",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria Chatbot": {
+      "ai_memory": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Listar Mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_agendamentos": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_horarios_agendados": {
+      "ai_tool": [
+        [
+          {
+            "node": "IA Agendador",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split - Python": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "49856b52-6391-43e0-a7b0-d10cfe192340",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01f1ab15730278d99ba6a95520872d41a1a375bd4884e251a5760d743f7b2cc5"
+  },
+  "id": "MZXH85w1MHtXgvZ0",
+  "tags": [
+    {
+      "createdAt": "2023-11-22T15:16:16.649Z",
+      "updatedAt": "2023-11-22T15:16:16.649Z",
+      "id": "fuxlVg5t4MEQMXnG",
+      "name": "Pack Typebot"
+    },
+    {
+      "createdAt": "2025-03-06T22:46:11.052Z",
+      "updatedAt": "2025-03-06T22:46:11.052Z",
+      "id": "06iFmO6zEjq9gty6",
+      "name": "Agenda PRO"
+    }
+  ]
+}
